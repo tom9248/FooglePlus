@@ -1,0 +1,44 @@
+/* Foogle+ retro desktop: an independent, early-2010s-inspired layout. */
+:root{--classic-accent:#a84e35;--classic-line:#d0d1cd;--classic-ink:#343b40;--classic-blue:#396e86}
+:root:not([data-theme=dark]):not([data-theme=sunset]) body{background:#eeeae5;color:var(--classic-ink);font-family:Arial,Helvetica,sans-serif;font-size:16px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) header{height:78px;background:linear-gradient(#faf9f7,#e8e5e0);border-top:5px solid #46515a;border-bottom:1px solid #c7c7c3;box-shadow:0 1px 3px #0001;color:#41484b;padding:0 27px;gap:22px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .brand{background:transparent;border-radius:0;padding:4px 0;min-width:142px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .brand img{width:145px;height:35px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .search{max-width:650px;gap:5px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .search input{border:1px solid #b9bcb9;border-radius:2px;background:white;box-shadow:inset 0 1px 2px #0001}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .search button{border:1px solid #397088;border-radius:2px;background:linear-gradient(#6b9eb0,#427b94);font-size:14px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) button{border-color:#c5c7c5;border-radius:2px;background:linear-gradient(#fff,#eeeeec);color:#41484c;box-shadow:0 1px 1px #0000000a}
+:root:not([data-theme=dark]):not([data-theme=sunset]) button:hover{background:#e6e8e7}
+:root:not([data-theme=dark]):not([data-theme=sunset]) button.primary{background:linear-gradient(#bf6b4f,#a44c35);border-color:#97432f;color:white}
+:root:not([data-theme=dark]):not([data-theme=sunset]) button.link{background:transparent;border:0;box-shadow:none;color:var(--classic-blue)}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .shell{grid-template-columns:160px minmax(0,1fr);max-width:1410px;min-height:calc(100vh - 78px);padding:22px 28px 28px 18px;gap:18px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) aside.nav{border:0;background:transparent;padding:0;align-self:start;position:sticky;top:100px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .nav button{background:transparent;border:1px solid transparent;box-shadow:none;border-radius:2px;min-height:54px;padding:8px 12px;gap:12px;color:#596167;font-size:15px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .nav button.active{color:#343b40;background:#faf9f7;border-color:#d1d1cc;border-inline-start:4px solid var(--classic-accent);font-weight:bold}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .nav .ico{color:#79858b;font-size:26px;width:31px;height:31px;align-items:center}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .nav .active .ico{color:var(--classic-accent)}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .workspace{background:#fdfdfc;border:1px solid #d2d2cd;padding:23px 26px 32px;min-height:calc(100vh - 124px);box-shadow:0 1px 3px #00000008}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .titlebar{border-bottom:1px solid #dcdcd7;margin-bottom:24px;padding-bottom:16px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .titlebar h1{color:#30383d;font-size:27px;font-weight:normal}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .tabs{gap:0}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .tabs button{margin-inline-end:-1px;border-radius:0;min-height:37px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .tabs button:first-child{border-start-start-radius:3px;border-end-start-radius:3px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .tabs button:last-child{border-start-end-radius:3px;border-end-end-radius:3px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .tabs button.active{background:#e1e5e4;color:#394b52;box-shadow:inset 0 1px 4px #0002;font-weight:bold}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .columns{grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:30px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .panel{border:1px solid #d4d5d1;box-shadow:0 1px 3px #0000000a;border-radius:3px;background:#fff;margin-bottom:18px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .columns section:nth-child(2) .panel{border:0;box-shadow:none;background:transparent;border-top:2px solid #b6c1c0;border-radius:0}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .sidehead{color:#68777b;text-transform:uppercase;font-size:13px;letter-spacing:.5px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .composer{background:#f8f8f6;padding:15px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .composer textarea{box-shadow:inset 0 1px 3px #0001;font-family:Arial,sans-serif;font-size:16px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .avatar{border-radius:3px;background:#72909a}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .post{border-top:3px solid #9eafae}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .commentbox{background:#f4f4f2;border-color:#dfdfdb}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .actions button.liked{color:#a44c35;border-color:#ce8d77;background:#fff0e9}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .profile-cover{height:230px;background:linear-gradient(115deg,#2d6572,#6c9290 50%,#a0a889);border-radius:0}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .orbit{background:linear-gradient(135deg,#69949e,#42758a);border:7px solid #e5e7e4;border-radius:50%;box-shadow:0 0 0 1px #b5bfbd, inset 0 2px 5px #0002}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .orbit.new{background:#f9f9f6;color:#617276;border-style:dashed}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .profile-info .avatar{border-radius:3px}
+:root:not([data-theme=dark]):not([data-theme=sunset]) .community-top{border-radius:0}
+@media(max-width:1000px){:root:not([data-theme=dark]):not([data-theme=sunset]) .shell{grid-template-columns:140px minmax(0,1fr);padding:14px;gap:12px}:root:not([data-theme=dark]):not([data-theme=sunset]) .columns{grid-template-columns:1fr}:root:not([data-theme=dark]):not([data-theme=sunset]) header{padding:0 15px;gap:10px}}
+@media(max-width:620px){:root:not([data-theme=dark]):not([data-theme=sunset]) header{height:auto;min-height:90px;padding:9px 10px}:root:not([data-theme=dark]):not([data-theme=sunset]) .brand{min-width:0}:root:not([data-theme=dark]):not([data-theme=sunset]) .brand img{width:115px;height:28px}:root:not([data-theme=dark]):not([data-theme=sunset]) .shell{display:block;padding:0}:root:not([data-theme=dark]):not([data-theme=sunset]) aside.nav{top:100px;display:flex;background:#eeeae5;padding:4px 6px!important;border-bottom:1px solid #c7c7c3}:root:not([data-theme=dark]):not([data-theme=sunset]) .nav button{min-height:40px;padding:6px;font-size:12px;gap:5px}:root:not([data-theme=dark]):not([data-theme=sunset]) .nav .ico{font-size:18px;width:20px;height:20px}:root:not([data-theme=dark]):not([data-theme=sunset]) .workspace{padding:12px;border:0}:root:not([data-theme=dark]):not([data-theme=sunset]) .titlebar h1{font-size:22px}:root:not([data-theme=dark]):not([data-theme=sunset]) .columns{gap:10px}:root:not([data-theme=dark]):not([data-theme=sunset]) .profile-cover{height:150px}}
