@@ -10,8 +10,10 @@
  const options=keys=>keys.map(k=>'<option>'+k+'</option>').join('')
  function card(el,name,p){
   el.className='memberCard'
-  el.style.background='linear-gradient(115deg,'+walls[p.wall].join(',')+')'
-  el.style.borderInlineStart='7px solid '+accents[p.accent]
+  const colors=p.palette?.match(/.{6}/g)
+  if(colors)el.style.background='linear-gradient(#0007,#0007),linear-gradient(115deg,#'+colors[0]+',#'+colors[1]+')'
+  else el.style.background='linear-gradient(115deg,'+walls[p.wall].join(',')+')'
+  el.style.borderInlineStart='7px solid '+(p.palette?'#'+p.palette.slice(12):accents[p.accent])
   const title=document.createElement('strong')
   title.textContent=display13(name)
   el.replaceChildren(title)
@@ -34,6 +36,18 @@
    b.onclick=()=>mine?edit():sync().catch(e=>notify(e.message))
    const p=byName.get(data.profile.name)
    if(p)card(panel.firstChild,p.name,p)
+   const badges=document.createElement('button')
+   badges.textContent='★ Achievements'
+   panel.append(badges)
+   badges.onclick=async()=>{
+    try{
+     const response=await send('/api/style',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'badges'})})
+     const {items}=await response.json()
+     const earned=items.map(x=>x.badge)
+     box.innerHTML='<h2>Achievements · '+earned.length+'/4</h2>'+Object.entries({'First message':'Send a direct message','Circle builder':'Add someone to a circle',Designer:'Save custom colors','On the mic':'Send a voice note'}).map(([name,goal])=>'<p><strong>'+(earned.includes(name)?'★ ':'☆ ')+name+'</strong><br>'+goal+'</p>').join('')+'<button>Close</button>'
+     box.lastChild.onclick=()=>box.close();box.showModal()
+    }catch{notify('Could not load achievements.')}
+   }
   }
   for(const author of document.querySelectorAll('.post-head strong[data-member]')){
    const name=author.dataset.member,p=byName.get(name)
@@ -43,7 +57,7 @@
    b.type='button'
    b.className='memberLink'
    b.textContent=display13(name)
-   b.style.borderBottom='2px solid '+accents[p.accent]
+   b.style.borderBottom='2px solid '+(p.palette?'#'+p.palette.slice(12):accents[p.accent])
    b.onclick=()=>{
     box.innerHTML='<div></div><button>Close</button>'
     card(box.firstChild,name,p)
@@ -75,6 +89,8 @@
  }
  function edit(){
   box.innerHTML=`<form><h2>Customize profile</h2><div></div>
+  <label><input type="checkbox" name="custom"> Custom colors</label>
+  <div id="colors14" style="gap:8px"><label>Start<input type="color"></label><label>End<input type="color"></label><label>Accent<input type="color"></label></div>
   <label>Wallpaper<select name="wall">${options(Object.keys(walls))}</select></label>
   <label>Accent<select name="accent">${options(Object.keys(accents))}</select></label>
   <label>Status<select name="mode">${options(['Invisible',...Object.keys(statuses)])}</select></label>
@@ -84,7 +100,14 @@
   <div role="alert"></div><footer><button type="button">Cancel</button> <button class="primary">Save</button></footer></form>`
   const f=box.firstChild
   for(const k of ['accent','wall','music','mode'])f.elements[k].value=mine[k]
-  const values=()=>Object.fromEntries(new FormData(f))
+  const picks=[...f.querySelectorAll('input[type=color]')]
+  f.custom.checked=!!mine.palette
+  picks.forEach((el,i)=>el.value='#'+(mine.palette||'1454a9873adcffba22').slice(i*6,i*6+6))
+  const values=()=>{
+   $('colors14').style.display=f.custom.checked?'flex':'none'
+   for(const k of ['accent','wall'])f.elements[k].parentNode.style.display=f.custom.checked?'none':''
+   return {...Object.fromEntries(new FormData(f)),palette:f.custom.checked?picks.map(x=>x.value.slice(1)).join(''):''}
+  }
   f.oninput=()=>{
    const p=values()
    card(f.querySelector('div'),data.profile.name,{...p,music:'',status:p.mode==='Invisible'?'':p.mode})

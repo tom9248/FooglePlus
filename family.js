@@ -243,3 +243,130 @@
   list().catch(fail)
  }
 })()
+
+;(()=>{
+ navs.splice(2,0,['Live','◉'])
+ const previous=render
+ let cancel=()=>{}
+ render=function(){
+  cancel()
+  previous()
+  if(!accountKey)return
+  if(page==='Live')live()
+  if(page==='Messages'&&$('threadForm'))voice(thread)
+ }
+ window.addEventListener('pagehide',()=>cancel())
+ function live(){
+  $('app').innerHTML=title('Live')+'<section class="panel pad"><h2>Stream to a circle</h2><p>Up to three viewers. Only the host shares camera and audio.</p><form id="broadcast14" style="display:flex;gap:10px;flex-wrap:wrap"><input maxlength="70" placeholder="Stream title" name="caption"><select name="audience" required><option value="">Choose a circle</option></select><button class="primary">Go live</button></form></section><section class="panel pad"><button id="refresh14">Refresh streams</button><div id="streams14"></div></section>'
+  const form=$('broadcast14'),list=$('streams14')
+  for(const c of network.circles)form.audience.add(new Option(c.name+' · '+c.members.length,c.id))
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   const b=form.querySelector('button')
+   b.disabled=true
+   try{const r=await callApi('','broadcast',{circle:form.audience.value,title:form.caption.value});if(form.isConnected)await startVideo(r.room,'host')}
+   catch(e){notify(e.message)}finally{b.disabled=false}
+  }
+  async function refresh(){
+   try{
+    const {items}=await callApi('','streams')
+    list.textContent=items.length?'':'No streams available.'
+    for(const s of items){
+     const b=document.createElement('button')
+     b.textContent='Watch · '+s.title+' · @'+s.name
+     b.onclick=()=>startVideo(s.room,'viewer')
+     list.append(b)
+    }
+   }catch(e){list.textContent=e.message}
+  }
+  $('refresh14').onclick=refresh
+  refresh()
+ }
+ async function update(){
+  const selected=thread,n=await net()
+  if(thread!==selected||!$('threadMessages'))return
+  network.messages=n.messages
+  if(!playing14())$('threadMessages').innerHTML=threadContents()
+ }
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-dm14]')
+  if(!b)return
+  b.disabled=true
+  try{
+   const id=b.dataset.dm14
+   if(b.dataset.emoji){await net('react',{id,text:b.dataset.emoji});await update();return}
+   const {data}=await net('listen',{id})
+   const a=document.createElement('audio')
+   a.style.maxWidth='100%'
+   a.controls=true
+   a.src='data:audio/wav;base64,'+data
+   if(b.isConnected){b.replaceWith(a);a.play().catch(()=>{})}
+  }catch(e){notify(e.message)}finally{b.disabled=false}
+ })
+ function voice(person){
+  const bar=document.createElement('div')
+  $('threadForm').before(bar)
+  bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:10px 0'
+  let stream,rec,timer,ctx,closed=false
+  const stop=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop())}
+  cancel=()=>{closed=true;stop();ctx?.close().catch(()=>{})}
+  function button(text,action){
+   const b=document.createElement('button')
+   b.textContent=text;b.onclick=action;bar.append(b)
+   return b
+  }
+  function reset(){bar.replaceChildren();button('Record voice · 30s max',record)}
+  async function record(){
+   bar.textContent='Opening microphone…'
+   try{
+    ctx=new AudioContext()
+    stream=await navigator.mediaDevices.getUserMedia({audio:true})
+    if(closed){stop();return}
+    rec=new MediaRecorder(stream)
+    const chunks=[]
+    rec.ondataavailable=e=>chunks.push(e.data)
+    rec.onstop=async()=>{
+     stop()
+     if(closed)return
+     bar.textContent='Preparing voice note…'
+     try{
+      const decoded=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
+      await ctx.close();ctx=null
+      const offline=new OfflineAudioContext(1,Math.min(480000,Math.ceil(decoded.duration*16000)),16000)
+      const source=offline.createBufferSource()
+      source.buffer=decoded;source.connect(offline.destination);source.start()
+      const samples=(await offline.startRendering()).getChannelData(0)
+      const buf=new ArrayBuffer(44+2*samples.length),v=new DataView(buf)
+      const put=(i,s)=>[...s].forEach((c,k)=>v.setUint8(i+k,c.charCodeAt(0)))
+      put(0,'RIFF');v.setUint32(4,buf.byteLength-8,true);put(8,'WAVEfmt ')
+      ;[16,65537,16000,32000,1048578].forEach((n,i)=>v.setUint32(16+i*4,n,true))
+      put(36,'data');v.setUint32(40,buf.byteLength-44,true)
+      samples.forEach((x,i)=>v.setInt16(44+2*i,32767*Math.max(-1,Math.min(1,x)),true))
+      const reader=new FileReader()
+      reader.onload=()=>{
+       if(closed)return
+       const a=document.createElement('audio')
+       a.src=reader.result;a.controls=true;a.style.maxWidth='100%';bar.replaceChildren(a)
+       const send=button('Send voice',async()=>{
+        send.disabled=discard.disabled=true
+        try{await net('voice',{person,data:a.src.split(',')[1]});reset();await update()}
+        catch(e){notify(e.message);send.disabled=discard.disabled=false}
+       })
+       const discard=button('Discard',reset)
+      }
+      reader.readAsDataURL(new Blob([buf],{type:'audio/wav'}))
+     }catch(e){notify('Could not decode recording. Please try again.');reset()}
+    }
+    rec.start();bar.replaceChildren()
+    const finish=()=>{if(rec.state==='recording')rec.stop();stop()}
+    button('● Stop recording',finish);timer=setTimeout(finish,30000)
+   }catch(e){stop();ctx?.close().catch(()=>{});notify(e.message);reset()}
+  }
+  reset()
+ }
+})()
+function playing14(){return Array.from(document.querySelectorAll('#threadMessages audio')).some(a=>!a.paused)}
+function tools14(m){
+ const tag=' type="button" data-dm14="'+esc(m.id)+'"'
+ return '<div>'+(m.voice?'<button'+tag+'>▶ Play</button> ':'')+esc(m.reactions||'')+'<details><summary style="cursor:pointer">React</summary>'+['❤️','😂','👍','🎉'].map(e=>'<button'+tag+' data-emoji="'+e+'">'+e+'</button>').join('')+'</details></div>'
+}
