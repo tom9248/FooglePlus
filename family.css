@@ -1,0 +1,22 @@
+#family{max-width:1060px;margin:auto;overflow-wrap:anywhere}
+#family .fbar,#family .ftools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+#family .ftools{justify-content:start}
+#family h1{margin:0 0 4px}
+#family small{font-size:14px;opacity:.85}
+#family input,#family select,#family textarea{box-sizing:border-box;max-width:100%;padding:10px;font-size:16px}
+#family input[type=search]{flex:1;min-width:125px}
+#family [aria-pressed=true]{background:#235eb1;color:white}
+#family .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(265px,100%),1fr));gap:24px 16px}
+#family .fcard{display:flex;flex-direction:column;gap:7px;text-align:start;align-items:start;white-space:normal;height:auto;box-shadow:none;border:0;background:none;color:inherit;padding:0;min-width:0}
+#family .fcard strong{font-size:17px}
+#family .fthumb{width:100%;aspect-ratio:16/9;background:linear-gradient(125deg,#152339,#38486c);position:relative;display:grid;place-items:center;border-radius:12px;overflow:hidden}
+#family .fthumb img{width:100%;height:100%;object-fit:contain;position:absolute}
+#family .fthumb b,#family .fthumb small{position:absolute;background:#10111aaa;color:white;padding:5px 8px;border-radius:5px}
+#family .fthumb small{bottom:8px;right:8px}
+#family .fthumb b{font-size:21px;padding:8px 14px}
+#family .fcard:hover b{background:#bb3137}
+#family video{width:100%;max-height:64vh;background:black;border-radius:10px}
+#family form{display:grid;gap:12px;margin:14px auto;max-width:680px}
+#family label{display:grid;gap:6px}
+#family [role=alert]{color:#bf3939;margin-bottom:8px}
+#family p{white-space:pre-wrap}

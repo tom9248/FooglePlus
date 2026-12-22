@@ -4,7 +4,7 @@ const foogleFetch=(()=>{
   const images=new Map();
   async function api(path,opts={}){
     const u=new URL(path,foogleBase);
-    if(u.origin!==foogleBase||!['/api/style','/api/shorts','/api/stories','/api/social','/api/network','/api/call','/api/mobile','/api/media'].includes(u.pathname))throw Error('Invalid API path');
+    if(u.origin!==foogleBase||!['/api/family','/api/style','/api/shorts','/api/stories','/api/social','/api/network','/api/call','/api/mobile','/api/media'].includes(u.pathname))throw Error('Invalid API path');
     if(u.pathname!=='/api/mobile'&&!token)return new Response(JSON.stringify({error:'Sign in first'}),{status:401,headers:{'Content-Type':'application/json'}});
     const h=new Headers(opts.headers);
     if(token&&u.pathname!=='/api/mobile')h.set('X-Foogle-Token',token);
