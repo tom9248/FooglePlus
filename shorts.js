@@ -38,8 +38,8 @@
    const c=clips[i]
    controller=new AbortController()
    const {signal}=controller
-   feed.innerHTML=`<div class="clipStage"><video playsinline muted loop controls aria-label="Short by ${esc(c.name)}"></video><span>Loading…</span></div>
-   <div class="clipInfo"><strong dir="auto">${esc(c.name)}</strong><div dir="auto">${esc(c.caption)}</div></div>
+   feed.innerHTML=`<div class="clipStage"><video playsinline muted loop controls aria-label="Short by ${esc(display13(c.name))}"></video><span>Loading…</span></div>
+   <div class="clipInfo"><strong dir="auto">${esc(display13(c.name))}</strong><div dir="auto">${esc(c.caption)}</div></div>
    <div class="clipActions"><button id="plusClip"></button>${c.own?'<button class="danger" id="removeClip">Delete</button>':''}
    <button id="prevClip" ${i?'':'disabled'}>Previous</button>${i+1} / ${clips.length}<button id="nextClip" ${i+1===clips.length?'disabled':''}>Next</button></div>`
    const video=feed.querySelector('video'),status=feed.querySelector('span'),like=$('plusClip')

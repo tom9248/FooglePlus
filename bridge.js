@@ -19,18 +19,24 @@ const foogleFetch=(()=>{
     if(u.origin!==foogleBase||!['/api/family','/api/style','/api/shorts','/api/stories','/api/social','/api/network','/api/call','/api/mobile','/api/media'].includes(u.pathname))throw Error('Invalid API path');
     if(u.pathname!=='/api/mobile'&&!token)return new Response(JSON.stringify({error:'Sign in first'}),{status:401,headers:{'Content-Type':'application/json'}});
     const h=new Headers(opts.headers);
-    if(token&&u.pathname!=='/api/mobile')h.set('X-Foogle-Token',token);
+    if(token&&(u.pathname!=='/api/mobile'||JSON.parse(opts.body||'{}').action==='changePassword'))h.set('X-Foogle-Token',token);
     return fetch(u,{...opts,headers:h,credentials:'omit',cache:'no-store',redirect:'error'});
   }
   async function device(action,args={}){
     const r=await api('/api/mobile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...args})});
     const d=await r.json();if(!r.ok)throw Error(d.error||'Sign-in failed');return d;
   }
+  window.acceptLogin13=async value=>{
+    if(!/^[a-f0-9]{64}$/.test(value))throw Error('Invalid sign-in response')
+    pairing=null;token=value;remember(token)
+    await refreshFeed()
+  }
   window.showPairing=()=>{
     remember('');token='';accountKey='';closeDialog();
     for(const id of ['userTop','shareTop','bell','globalSearch'])$(id).classList.add('hidden');
     $('headName').textContent='';$('nav').innerHTML='';
     $('app').innerHTML='<div class="panel pad" style="max-width:460px;margin:45px auto"><h1>Welcome to Foogle+</h1><p>Connect your existing account to the GitHub Pages website.</p><button id="startPair" class="primary">Sign in</button><div id="pairSteps"></div><p id="pairError" role="alert"></p></div>';
+    emailForm13();
     $('startPair').onclick=async()=>{
       $('startPair').disabled=true;
       try{

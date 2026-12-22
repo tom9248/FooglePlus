@@ -1,0 +1,38 @@
+.access13{margin:14px 0;overflow-wrap:anywhere}
+.access13 form,.access13 label{display:grid;gap:8px;min-width:0}
+.access13 form{margin:12px 0;max-width:520px}
+.access13 input{box-sizing:border-box;width:100%;min-width:0;padding:10px;font-size:16px;border:1px solid #8798ab;border-radius:6px}
+.access13 small{font-size:14px;line-height:1.45}
+.access13 [hidden]{display:none}
+.access13 [role=alert]{color:#b42636}
+[data-theme=dark] .access13 [role=alert]{color:#ffacb4}
+.access13 summary{cursor:pointer;margin:12px 0}
+.choice13{display:flex;gap:6px}
+.choice13 button{flex:1}
+html body .choice13 button[aria-pressed=true]{border-bottom:3px solid #7941a1;font-weight:bold}
+html:root[data-theme=pride][lang] body{
+ --rain:linear-gradient(90deg,#e40303 0 16.667%,#ff8c00 16.667% 33.333%,#ffed00 33.333% 50%,#008026 50% 66.667%,#004dd9 66.667% 83.333%,#750787 83.333%);
+ --classic-accent:#683599;--panel:#fffaff;
+ background:linear-gradient(132deg,#ffdee5,#ffebdc 18%,#fff7ce 36%,#daf9e8 53%,#dceaff 73%,#f3dcff) fixed;
+ color:#27193c
+}
+html:root[data-theme=pride][lang] body>header{border:0;background:var(--pride-flag) top/100% 12px no-repeat,#fffbff;padding-top:13px;color:#3f215d}
+html:root[data-theme=pride][lang] .nav{background:rgba(255,255,255,.86);border-radius:12px;border-color:#d6c1ef}
+html:root[data-theme=pride][lang] .nav button.active{background:var(--rain) bottom/100% 4px no-repeat,#f0e1ff;border-color:#eee0fa;color:#431877}
+html:root[data-theme=pride][lang] .nav button:nth-child(6n+1) .ico{color:#bb2537}
+html:root[data-theme=pride][lang] .nav button:nth-child(6n+2) .ico{color:#ba5108}
+html:root[data-theme=pride][lang] .nav button:nth-child(6n+3) .ico{color:#8e6800}
+html:root[data-theme=pride][lang] .nav button:nth-child(6n+4) .ico{color:#107343}
+html:root[data-theme=pride][lang] .nav button:nth-child(6n+5) .ico{color:#215dc0}
+html:root[data-theme=pride][lang] .nav button:nth-child(6n) .ico{color:#792197}
+html:root[data-theme=pride][lang] .workspace{background:#ffffffad;border:1px solid #e5d8f4;border-radius:14px}
+html:root[data-theme=pride][lang] :is(.panel,.dialog,dialog,.composer,.post,.sidehead,.commentbox){background-color:#fffcff;border-radius:12px;border-color:#e0d0f4;color:#331a50}
+html:root[data-theme=pride][lang] :is(.panel,dialog,.dialog){background-image:var(--rain);background-repeat:no-repeat;background-position:top;background-size:100% 4px;box-shadow:0 4px 14px #56257d0a}
+html:root[data-theme=pride][lang] .profile-cover:not(:has(img)){background:var(--pride-flag)}
+html:root[data-theme=pride][lang] :is(.dm-bubble.own,.tab.active,.tabs button.active){color:#40156d;background:#ebdafd}
+html:root[data-theme=pride][lang] :is(button.primary,button.share,.search button,.choice13 button[aria-pressed=true]){color:white;background:linear-gradient(110deg,#5635a9,#842b88);border-color:#5d287d;text-shadow:none}
+html:root[data-theme=pride][lang] :is(.titlebar h1,h2,h3,a,.link){color:#54208b}
+html:root[data-theme=pride][lang] .memberCard a{color:white}
+html:root[data-theme=pride][lang] :is(input,textarea,select){accent-color:#7e30a2;border-color:#bda5da}
+html:root[data-theme=pride][lang] #stories .avatar{outline-color:#873ab2}
+html:root[data-theme=pride][lang] #stories .seen .avatar{outline-color:#aaa}

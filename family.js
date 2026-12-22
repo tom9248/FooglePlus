@@ -118,7 +118,7 @@
      if(later&&!film.saved||!(film.title+' '+film.name).toLowerCase().includes(query.toLowerCase()))continue
      const card=document.createElement('button')
      card.className='fcard'
-     card.innerHTML=`<span class="fthumb"><b>▶</b><small>${Math.floor(film.duration/60)}:${String(film.duration%60).padStart(2,'0')}</small></span><strong>${esc(film.title)}</strong><small>${esc(film.name)} · ${film.views} viewers · ${film.shared?'Family':'Only me'}</small>`
+     card.innerHTML=`<span class="fthumb"><b>▶</b><small>${Math.floor(film.duration/60)}:${String(film.duration%60).padStart(2,'0')}</small></span><strong>${esc(film.title)}</strong><small>${esc(display13(film.name))} · ${film.views} viewers · ${film.shared?'Family':'Only me'}</small>`
      card.firstChild.dataset.id=film.id
      grid.append(card)
      observer.observe(card.firstChild)
@@ -178,7 +178,7 @@
    const signal=reset(),id=f.id
    upload.hidden=true
    body.innerHTML=`<button>Back to videos</button><p role="status"></p><video controls playsinline hidden></video>
-   <h2>${esc(f.title)}</h2><small>${esc(f.name)} · ${f.views} viewers · ${f.shared?'Family':'Only me'}</small><p dir="auto">${esc(f.description)}</p>
+   <h2>${esc(f.title)}</h2><small>${esc(display13(f.name))} · ${f.views} viewers · ${f.shared?'Family':'Only me'}</small><p dir="auto">${esc(f.description)}</p>
    <div class="ftools"></div><h3>Comments</h3><form><input required maxlength="1000" placeholder="Add a comment"><button>Post</button></form><div class="notes"></div>`
    act(body.firstChild,list)
    const tools=body.querySelector('.ftools'),v=body.querySelector('video'),progress=body.querySelector('[role=status]'),notes=body.querySelector('.notes'),form=body.querySelector('form')
@@ -194,7 +194,7 @@
     await call('share',{id,shared:!f.shared},signal);await list()
    })
    if(f.own||admin)tool('Delete',async()=>{if(confirm('Delete this video and its comments?')){await call('delete',{id},signal);await list()}})
-   const show=r=>{notes.innerHTML=r.notes.map(n=>'<p><strong>'+esc(n.name)+'</strong> '+esc(n.body)+'</p>').join('')}
+   const show=r=>{notes.innerHTML=r.notes.map(n=>'<p><strong>'+esc(display13(n.name))+'</strong> '+esc(n.body)+'</p>').join('')}
    form.onsubmit=async e=>{e.preventDefault();try{show(await call('comment',{id,text:form.elements[0].value},signal));form.reset()}catch(e){fail(e)}}
    show(await call('detail',{id},signal))
    const parts=[]

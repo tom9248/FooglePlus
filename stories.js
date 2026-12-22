@@ -61,7 +61,7 @@
     try{
       const s=await request('view',{id:item.id})
       if(s.expires<=Date.now())return load()
-      show(item.name,`<div class="storyFrame">${s.photo?'<img alt="Story" src="'+esc(s.photo)+'">':''}<div dir="auto">${esc(s.caption)}</div></div>
+      show(display13(item.name),`<div class="storyFrame">${s.photo?'<img alt="Story" src="'+esc(s.photo)+'">':''}<div dir="auto">${esc(s.caption)}</div></div>
         <small>Expires ${new Date(s.expires).toLocaleString()}</small>
         ${s.own?'<details><summary>Viewers ('+s.viewers.length+')</summary>'+esc(s.viewers.join(', '))+'</details><button class="danger">Delete story</button>':
         '<form><div>❤️ 😂 😮 👏</div><input maxlength="500" required placeholder="Private reply"><button>Send privately</button></form>'}`)
@@ -104,7 +104,7 @@
         if(item.expires<=Date.now())continue
         const b=document.createElement('button')
         b.className=item.seen?'seen':''
-        b.innerHTML=avatar(item.name,item.avatar)+esc(item.own?'Your story':item.name)
+        b.innerHTML=avatar(item.name,item.avatar)+esc(item.own?'Your story':display13(item.name))
         b.onclick=()=>view(item)
         row.append(b)
       }

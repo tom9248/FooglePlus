@@ -13,7 +13,7 @@
   el.style.background='linear-gradient(115deg,'+walls[p.wall].join(',')+')'
   el.style.borderInlineStart='7px solid '+accents[p.accent]
   const title=document.createElement('strong')
-  title.textContent=name
+  title.textContent=display13(name)
   el.replaceChildren(title)
   if(p.status)el.append(document.createTextNode(p.status))
   if(p.music){
@@ -37,12 +37,12 @@
   }
   for(const author of document.querySelectorAll('.post-head strong[data-member]')){
    const name=author.dataset.member,p=byName.get(name)
-   author.replaceChildren(name)
+   author.replaceChildren(display13(name))
    if(!p)continue
    const b=document.createElement('button')
    b.type='button'
    b.className='memberLink'
-   b.textContent=name
+   b.textContent=display13(name)
    b.style.borderBottom='2px solid '+accents[p.accent]
    b.onclick=()=>{
     box.innerHTML='<div></div><button>Close</button>'
