@@ -8,30 +8,73 @@
   return action==='read'?r.blob():r.json()
  }
  const before=render
+ let direct=new URLSearchParams(location.search).get('videos')==='1'
+ function shortcut(){
+  if(page!=='Circles'||!access)return
+  const card=[...document.querySelectorAll('.circle-card')].find(c=>c.querySelector('.orbit strong')?.textContent==='Family')
+  if(!card||card.querySelector('.familyOpen'))return
+  const b=document.createElement('button')
+  b.type='button'
+  b.className='primary familyOpen'
+  b.textContent='Open videos'
+  b.style.marginTop='8px'
+  b.onclick=e=>{e.stopPropagation();nav('Videos')}
+  card.append(b)
+ }
+ function message(text){
+  const panel=document.createElement('div')
+  panel.className='panel pad'
+  panel.textContent=text+' '
+  const retry=document.createElement('button')
+  retry.textContent='Retry'
+  retry.onclick=()=>check()
+  panel.append(retry)
+  $('app').replaceChildren(panel)
+ }
  render=function(){
   dispose()
+  if(direct&&accountKey){direct=false;page='Videos'}
   before()
+  if(page==='Videos'&&accountKey){
+   if(access)library()
+   else message('Checking Family access…')
+  }
+  shortcut()
   if(accountKey&&!access)check()
-  if(page==='Videos'&&access)library()
  }
  async function check(){
   if(!accountKey||checking||document.hidden)return
   checking=true
+  const key=accountKey
   try{
-   const ok=(await call('check')).allowed
-   if(ok&&!access){access=true;navs.splice(1,0,['Videos','▶']);render()}
-  }catch{
+   const result=await call('check')
+   if(key!==accountKey||!result.allowed)return
+   if(!access){
+    access=true
+    navs.splice(1,0,['Videos','▤'])
+    if(page==='Videos')render()
+    else{
+     const b=document.createElement('button')
+     b.innerHTML='<span class="ico">▤</span>Videos'
+     b.onclick=()=>nav('Videos')
+     $('nav').firstElementChild?.after(b)
+     shortcut()
+    }
+   }
+  }catch(e){
    if(access){
     access=false
-    navs.splice(navs.findIndex(x=>x[0]==='Videos'),1)
-    if(page==='Videos')page='Home'
+    const i=navs.findIndex(x=>x[0]==='Videos')
+    if(i>=0)navs.splice(i,1)
     render()
    }
+   if(page==='Videos')message(e.message+' Check that you’re signed in with the library owner or a Family member account.')
   }finally{checking=false}
  }
  setInterval(check,30000)
  document.addEventListener('visibilitychange',check)
- check()
+ if(accountKey&&direct)render()
+ else check()
  function library(){
   const app=$('app')
   app.innerHTML=`<section id="family"><div class="fbar"><div><h1>Videos</h1><small>🔒 Family library</small></div><button class="primary">+ Upload</button></div><div role="alert"></div><div class="fbody"></div></section>`
