@@ -206,7 +206,38 @@
    v.src=src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))
    v.hidden=false;progress.textContent=''
    v.onplay=()=>{v.onplay=null;call('watched',{id,value:true},signal).catch(fail)}
-   v.play().catch(()=>{})
+   // Wait for a fresh user gesture after downloading the video.
+   const sound=document.createElement('button')
+   sound.className='primary'
+   sound.textContent='Play with sound'
+   progress.append(sound)
+   const hint=document.createElement('span')
+   progress.append(hint)
+   function explain(){
+    if(hint.childElementCount)return
+    hint.textContent=' No audio detected. Try opening the original in another player. '
+    const download=document.createElement('a')
+    download.href=v.src
+    download.download='Family video.mp4'
+    download.textContent='Download original'
+    hint.append(download)
+   }
+   function updateSound(){
+    sound.textContent=v.paused?'Play with sound':v.muted||v.volume===0?'Unmute':'Mute'
+   }
+   sound.onclick=async()=>{
+    if(!v.paused&&!v.muted&&v.volume>0){v.muted=true;return}
+    v.defaultMuted=false
+    v.muted=false
+    if(v.volume===0)try{v.volume=1}catch{}
+    if(v.audioTracks?.length&&!Array.from(v.audioTracks).some(t=>t.enabled))v.audioTracks[0].enabled=true
+    try{await v.play();updateSound()}catch{hint.textContent=' Playback failed. Try the video controls or an MP4 with H.264 video and AAC audio.'}
+   }
+   for(const event of ['playing','pause','volumechange','ended'])v.addEventListener(event,updateSound)
+   v.addEventListener('error',()=>{hint.textContent=' Unable to decode this video. Try an H.264 MP4 with AAC audio.'})
+   v.addEventListener('timeupdate',()=>{
+    if(v.currentTime>2&&!v.muted&&!v.seeking&&(v.audioTracks?.length===0||v.mozHasAudio===false||v.webkitAudioDecodedByteCount===0))explain()
+   })
   }
   upload.onclick=editor
   list().catch(fail)

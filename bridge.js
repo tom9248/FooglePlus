@@ -1,6 +1,18 @@
 const foogleBase='https://foogle-plus.knitcurl257.chatgpt.site';
 const foogleFetch=(()=>{
   let token='', pairing=null;
+  // Keep pairing in this tab only. GitHub Pages shares its origin with other projects.
+  const sessionKey='FooglePlus:approved-device'
+  function remember(value){
+    try{
+      if(value)sessionStorage.setItem(sessionKey,value)
+      else sessionStorage.removeItem(sessionKey)
+    }catch{}
+  }
+  try{
+    const saved=sessionStorage.getItem(sessionKey)
+    if(/^[a-f0-9]{64}$/.test(saved||''))token=saved
+  }catch{}
   const images=new Map();
   async function api(path,opts={}){
     const u=new URL(path,foogleBase);
@@ -15,7 +27,7 @@ const foogleFetch=(()=>{
     const d=await r.json();if(!r.ok)throw Error(d.error||'Sign-in failed');return d;
   }
   window.showPairing=()=>{
-    token='';accountKey='';closeDialog();
+    remember('');token='';accountKey='';closeDialog();
     for(const id of ['userTop','shareTop','bell','globalSearch'])$(id).classList.add('hidden');
     $('headName').textContent='';$('nav').innerHTML='';
     $('app').innerHTML='<div class="panel pad" style="max-width:460px;margin:45px auto"><h1>Welcome to Foogle+</h1><p>Connect your existing account to the GitHub Pages website.</p><button id="startPair" class="primary">Sign in</button><div id="pairSteps"></div><p id="pairError" role="alert"></p></div>';
@@ -27,7 +39,7 @@ const foogleFetch=(()=>{
         $('pairSteps').innerHTML='<p>1. Copy this device code:</p><h2 id="pairCode" style="letter-spacing:2px"></h2><p>2. Open the account approval page and enter the code.</p><a href="'+foogleBase+'/link-device.html" target="_blank" rel="noopener noreferrer">Approve on Foogle+</a><p>3. Return here after approval.</p><button class="primary" id="continuePair">Continue</button>';
         $('pairCode').textContent=pairing.code;
         $('continuePair').onclick=async()=>{
-          try{const d=await device('status',{token:pairing.token});if(d.status!=='approved')throw Error('Approve your code first.');token=pairing.token;pairing=null;await refreshFeed()}
+          try{const d=await device('status',{token:pairing.token});if(d.status!=='approved')throw Error('Approve your code first.');token=pairing.token;remember(token);pairing=null;await refreshFeed()}
           catch(e){$('pairError').textContent=e.message}
         };
       }catch(e){$('pairError').textContent=e.message}
@@ -35,6 +47,7 @@ const foogleFetch=(()=>{
     };
   };
   window.signOutPages=async()=>{
+    remember('');
     try{if(token)await device('logout',{token})}catch(e){console.warn('Unable to revoke session',e.message)}
     token='';pairing=null;for(const url of images.values())if(typeof url==='string')URL.revokeObjectURL(url);images.clear();location.reload();
   };
