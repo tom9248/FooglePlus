@@ -14,3 +14,15 @@
 .storyBox input,.storyBox form,.storyBox textarea{min-width:0;width:100%;box-sizing:border-box}
 .storyFrame img{max-height:48vh;max-width:100%}
 .storyBox [role=alert]{color:#a32232}
+
+:root{--pride-flag:linear-gradient(to bottom,#e40303 0 16.667%,#ff8c00 16.667% 33.333%,#ffed00 33.333% 50%,#008026 50% 66.667%,#004dD9 66.667% 83.333%,#750787 83.333% 100%)}
+.theme-options{flex-wrap:wrap}
+.theme-options [data-choice=pride]::before{content:"";display:inline-block;vertical-align:middle;width:23px;height:15px;background:var(--pride-flag);border-radius:2px;margin-inline-end:6px}
+html[data-theme=pride] body{--classic-accent:#6530a5;background:linear-gradient(125deg,#fff0f3,#f5efff 44%,#e9f5ff) fixed;color:#302042}
+html[data-theme=pride] body>header{border-top:0;background:var(--pride-flag) top/100% 9px no-repeat,#fff;box-shadow:0 2px 8px #58239417;border-bottom-color:#d9cbe9}
+html[data-theme=pride] .nav button.active{color:#522288;background:#fff;border-color:#d6c1f3;border-inline-start-color:#7030ae}
+html[data-theme=pride] .nav button.active .ico{color:#6028a5}
+html[data-theme=pride] .panel{border-color:#e2d9ef}
+html[data-theme=pride] button.primary,html[data-theme=pride] header .share{background:#642ba0;border-color:#522581;color:white;text-shadow:none}
+html[data-theme=pride] button.primary:hover{background:#4b1e7f}
+html[data-theme=pride] .theme-options::after{content:"";flex-basis:100%;height:42px;border-radius:7px;background:var(--pride-flag);margin-block:6px}
