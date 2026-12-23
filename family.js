@@ -405,7 +405,7 @@
 function playing14(){return Array.from(document.querySelectorAll('#threadMessages audio')).some(a=>!a.paused)}
 function tools14(m){
  const tag=' type="button" data-dm14="'+esc(m.id)+'"'
- return '<div>'+(m.voice?'<button'+tag+'>▶ Play</button> ':'')+esc(m.reactions||'')+'<details><summary style="cursor:pointer">React</summary>'+['❤️','😂','👍','🎉'].map(e=>'<button'+tag+' data-emoji="'+e+'">'+e+'</button>').join('')+'</details></div>'
+ return '<div>'+(m.voice?'<button'+tag+'>▶ Play</button> ':'')+esc(m.reactions||'')+'<details><summary style="cursor:pointer">React</summary>'+['❤️','😂','👍','🎉','🌈','🏳️‍🌈','💚','💙'].map(e=>'<button'+tag+' data-emoji="'+e+'">'+e+'</button>').join('')+'</details></div>'
 }
 
 function bytes15(s){return Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0))}

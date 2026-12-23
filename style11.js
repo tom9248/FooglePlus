@@ -11,7 +11,10 @@
  function card(el,name,p){
   el.className='memberCard'
   const colors=p.palette?.match(/.{6}/g)
-  if(colors)el.style.background='linear-gradient(#0007,#0007),linear-gradient(115deg,#'+colors[0]+',#'+colors[1]+')'
+  const code=p.palette?.toLowerCase()
+  const preset=code==='078d703d1a7898e8c1'?'#078d70,#26ceaa,#98e8c1,#fff,#7bade2,#5049cc,#3d1a78':code==='e40303750787ffed00'?'#e40303,#ff8c00,#ffed00,#008026,#004dd9,#750787':''
+  if(preset)el.style.background='linear-gradient(#0009,#0009),linear-gradient(115deg,'+preset+')'
+  else if(colors)el.style.background='linear-gradient(#0007,#0007),linear-gradient(115deg,#'+colors[0]+',#'+colors[1]+')'
   else el.style.background='linear-gradient(115deg,'+walls[p.wall].join(',')+')'
   el.style.borderInlineStart='7px solid '+(p.palette?'#'+p.palette.slice(12):accents[p.accent])
   const title=document.createElement('strong')
@@ -89,6 +92,7 @@
  }
  function edit(){
   box.innerHTML=`<form><h2>Customize profile</h2><div></div>
+  <div class="flag16"><button type="button" data-preset="078d703d1a7898e8c1">Gay Pride</button><button type="button" data-preset="e40303750787ffed00">Rainbow</button></div>
   <label><input type="checkbox" name="custom"> Custom colors</label>
   <div id="colors14" style="gap:8px"><label>Start<input type="color"></label><label>End<input type="color"></label><label>Accent<input type="color"></label></div>
   <label>Wallpaper<select name="wall">${options(Object.keys(walls))}</select></label>
@@ -113,7 +117,12 @@
    card(f.querySelector('div'),data.profile.name,{...p,music:'',status:p.mode==='Invisible'?'':p.mode})
   }
   f.oninput()
-  f.querySelector('button').onclick=()=>box.close()
+  f.querySelector('footer button').onclick=()=>box.close()
+  for(const b of f.querySelectorAll('[data-preset]'))b.onclick=()=>{
+   f.custom.checked=true
+   picks.forEach((x,i)=>x.value='#'+b.dataset.preset.slice(i*6,i*6+6))
+   f.oninput()
+  }
   f.onsubmit=async e=>{
    e.preventDefault()
    const b=f.querySelector('.primary')

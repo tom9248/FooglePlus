@@ -36,3 +36,35 @@ html:root[data-theme=pride][lang] .memberCard a{color:white}
 html:root[data-theme=pride][lang] :is(input,textarea,select){accent-color:#7e30a2;border-color:#bda5da}
 html:root[data-theme=pride][lang] #stories .avatar{outline-color:#873ab2}
 html:root[data-theme=pride][lang] #stories .seen .avatar{outline-color:#aaa}
+
+/* Pride edition */
+html[data-theme=pride] .brand img{display:none}
+html[data-theme=pride] .brand{gap:8px;background:transparent}
+html[data-theme=pride] .brand:before{content:"";width:30px;height:30px;border-radius:9px;background:var(--pride-flag);box-shadow:0 2px 5px #31165422}
+html[data-theme=pride] .brand:after{content:"Foogle+\A PRIDE";white-space:pre;line-height:1.05;font:900 15px/1.06 system-ui;color:#28204d;letter-spacing:.4px}
+html:root[data-theme=pride][lang] .avatar{border-radius:50%;box-shadow:0 0 0 2px white,0 0 0 4px #6944ad}
+html:root[data-theme=pride][lang] :is(button,input,select,textarea){border-radius:9px}
+html:root[data-theme=pride][lang] :is(.panel,.dm-bubble,.fcard,.dialog,dialog){border-radius:15px}
+html:root[data-theme=pride][lang] .avatar.avatar{border-radius:50%}
+html:root[data-theme=pride][lang] #callGrid video{border-radius:16px}
+html:root[data-theme=pride][lang] #callGrid{padding:5px;background:var(--rain);border-radius:20px}
+html:root[data-theme=pride][lang] #callGrid>div{background:#17182a;border-radius:16px;padding:4px}
+html:root[data-theme=pride][lang] .memberCard a{color:white}
+html:root[data-theme=pride][lang][data-flag=gay] body{
+ --pride-flag:linear-gradient(#078d70 0 14.29%,#26ceaa 14.29% 28.57%,#98e8c1 28.57% 42.86%,white 42.86% 57.14%,#7bade2 57.14% 71.43%,#5049cc 71.43% 85.71%,#3d1a78 85.71%);
+ --rain:linear-gradient(90deg,#078d70,#26ceaa,#98e8c1,#fff,#7bade2,#5049cc,#3d1a78);
+ background:linear-gradient(125deg,#cef7e9,#ecfff6 30%,#e6f3ff 61%,#e3defc) fixed;color:#142943
+}
+html:root[data-theme=pride][lang][data-flag=gay] :is(button.primary,button.share,.search button,.choice13 button[aria-pressed=true]){background:linear-gradient(115deg,#006659,#244783 68%,#492e89);border-color:#254e75;color:white}
+html:root[data-theme=pride][lang][data-flag=gay] :is(.titlebar h1,h2,h3,.link){color:#15445b}
+html:root[data-theme=pride][lang][data-flag=gay] :is(.panel,.dialog,dialog,.composer,.post,.nav,.workspace){border-color:#c1dce2}
+html:root[data-theme=pride][lang][data-flag=gay] :is(.dm-bubble.own,.nav button.active,.tabs button.active){background:linear-gradient(125deg,#c8f6e6,#e2e6ff);color:#153e57}
+html:root[data-theme=pride][lang][data-flag=gay] .nav button .ico{color:#086959}
+html:root[data-theme=pride][lang][data-flag=gay] .nav button:nth-child(even) .ico{color:#5148af}
+html:root[data-theme=pride][lang][data-flag=gay] .avatar{box-shadow:0 0 0 2px white,0 0 0 4px #078d70}
+.flag16{display:flex;flex-wrap:wrap;gap:9px;margin-block:10px}
+.flag16 button{flex:1;min-width:96px}
+.flag16 button:before{content:"";display:block;height:22px;border-radius:5px;margin:2px 0 5px;background:linear-gradient(110deg,#078d70,#26ceaa,#98e8c1,#fff,#7bade2,#5049cc,#3d1a78)}
+.flag16 button:last-child:before{background:linear-gradient(110deg,#e40303,#ff8c00,#ffed00,#008026,#004dd9,#750787)}
+.flag16 [aria-pressed=true]{outline:2px solid #4432a4;outline-offset:1px}
+.styleDialog{max-height:85dvh;overflow:auto}

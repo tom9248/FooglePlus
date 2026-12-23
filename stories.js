@@ -64,7 +64,7 @@
       show(display13(item.name),`<div class="storyFrame">${s.photo?'<img alt="Story" src="'+esc(s.photo)+'">':''}<div dir="auto">${esc(s.caption)}</div></div>
         <small>Expires ${new Date(s.expires).toLocaleString()}</small>
         ${s.own?'<details><summary>Viewers ('+s.viewers.length+')</summary>'+esc(s.viewers.join(', '))+'</details><button class="danger">Delete story</button>':
-        '<form><div>❤️ 😂 😮 👏</div><input maxlength="500" required placeholder="Private reply"><button>Send privately</button></form>'}`)
+        '<form><div>❤️ 😂 😮 👏 🌈 🏳️‍🌈</div><input maxlength="500" required placeholder="Private reply"><button>Send privately</button></form>'}`)
       expiry=setTimeout(()=>box.close(),Math.max(0,s.expires-Date.now()))
       async function finish(action,message){
         try{
