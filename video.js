@@ -4,7 +4,7 @@ openGroup=async function(id){await origGroup(id);const g=network.groups.find(x=>
 communityDetail=openGroup;
 async function callApi(room,action,values={}){const r=await foogleFetch('/api/call',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,action,...values})});const j=await r.json();if(!r.ok)throw Error(j.error||'Call request failed');return j}
 function removePeer(c,id){const p=c.peers.get(id);if(!p)return;c.peers.delete(id);p.pc.close();p.tile.remove()}
-async function endVideo(){let c=liveCall;liveCall=null;if(!c)return;clearTimeout(c.timer);for(const id of c.peers.keys())removePeer(c,id);c.stream?.getTracks().forEach(t=>t.stop());c.overlay?.remove();if(c.peer)try{await callApi(c.room,'leave',{peer:c.peer})}catch{}}
+async function endVideo(){let c=liveCall;liveCall=null;if(!c)return;if(c.rec?.state==="recording")c.rec.stop();clearTimeout(c.timer);for(const id of c.peers.keys())removePeer(c,id);c.stream?.getTracks().forEach(t=>t.stop());c.overlay?.remove();if(c.peer)try{await callApi(c.room,'leave',{peer:c.peer})}catch{}}
 async function startVideo(room,role=""){
  if(liveCall)return;if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){notify('This browser does not support video calls.');return}
  const c={room,peer:'',peers:new Map(),cursor:0};liveCall=c;
@@ -22,7 +22,7 @@ async function startVideo(room,role=""){
   }
  }
  c.stream=role==='viewer'?new MediaStream():await navigator.mediaDevices.getUserMedia({video:{width:640,height:480},audio:true});if(liveCall!==c){c.stream.getTracks().forEach(t=>t.stop());return}
- $('localVideo').srcObject=c.stream;
+ $('localVideo').srcObject=c.stream;if(role==='host')record15(c);
  $('micCall').onclick=e=>{const t=c.stream.getAudioTracks()[0];t.enabled=!t.enabled;e.target.textContent=t.enabled?'Mute':'Unmute'};
  $('camCall').onclick=e=>{const t=c.stream.getVideoTracks()[0];t.enabled=!t.enabled;e.target.textContent=t.enabled?'Camera off':'Camera on'};
  const j=await callApi(room,'join',{multi:true});c.peer=j.peer;if(liveCall!==c){await callApi(room,'leave',{peer:c.peer});return}

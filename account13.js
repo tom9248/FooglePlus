@@ -30,6 +30,7 @@ function emailForm13(){
  <label hidden>Confirm password<input type="password" name="repeat" disabled autocomplete="new-password"></label>
  <small hidden>Use 15–256 characters. Save your password. Email is a login ID only, with no verification or reset emails. This creates a separate profile.</small>
  <div role="alert"></div><button class="primary">Sign in with email</button></form><hr>`
+ security15(section,false)
  const heading=host.querySelector('h1')
  if(heading)heading.after(section)
  else host.prepend(section)
@@ -84,6 +85,7 @@ function identity13(){
  if(profile){$('myStyle').after(box);return}
  $('app').append(box)
  const management=document.createElement('div')
+ security15(box,true)
  box.append(management)
  management.innerHTML=`<h3>Email sign-in</h3><div class="link13"></div>
  <details><summary>Change existing password</summary>
@@ -127,3 +129,52 @@ function identity13(){
   if(location.search.includes('security=1'))management.scrollIntoView()
  }).catch(()=>{link.textContent='To link a ChatGPT account, sign in with ChatGPT first.'})
 }
+
+function security15(host,setup){
+ const box=document.createElement('details')
+ box.innerHTML='<summary>'+(setup?'Set up password recovery':'Forgot password?')+'</summary><form><p>'+(setup?'Save this one-time code securely. A new code or password change invalidates it.':'Use a previously saved recovery code. This signs out linked devices.')+'</p><label>Account email<input type=email required name=email></label>'+(setup?'':'<label>Recovery code<input type=password required name=code></label>')+'<label>'+(setup?'Current':'New')+' password<input name=password required type=password minlength=15 maxlength=256></label><button>'+(setup?'Generate code':'Reset password')+'</button><p style="overflow-wrap:anywhere"></p></form>'
+ host.append(box)
+ const f=box.querySelector('form')
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  const b=f.querySelector('button');b.disabled=true
+  try{const r=await credentials13(setup?'resetCode':'recover',Object.fromEntries(new FormData(f)));f.reset();f.lastChild.textContent=r.code||'Password reset. Sign in above.'}
+  catch(e){f.lastChild.textContent=e.message}finally{b.disabled=false}
+ }
+ if(setup){
+  const save=document.createElement('button')
+  save.textContent='Save public posts for offline reading'
+  save.onclick=()=>{
+   if(!confirm('Anyone on this device can read the snapshot even after sign-out or post deletion. Continue?'))return
+   const text=data.posts.filter(p=>p.audience==='Public').slice(0,50).map(p=>'@'+p.author+'\n'+p.text).join('\n\n')
+   if(!text)return notify('No public posts to save')
+   localStorage.setItem('fpPublic15',text)
+   if(!window.Phone){
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='Foogle-public-posts.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+   }
+   location.hash='reading';reading15()
+  }
+  host.append(save)
+ }
+}
+function reading15(){
+ const text=localStorage.getItem('fpPublic15')
+ let b=document.getElementById('reading15')
+ if(!text){b?.remove();return}
+ if(!b){
+  b=document.createElement('button');b.id='reading15';b.textContent='Offline reading'
+  b.style.cssText='position:fixed;bottom:10px;right:10px;z-index:30'
+  document.body.append(b)
+ }
+ b.onclick=()=>{
+  const d=document.createElement('dialog')
+  d.style.cssText='max-width:min(88vw,640px);max-height:75vh'
+  d.innerHTML='<button>Close</button> <button>Clear snapshot</button><h2>Saved public posts</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere"></p>'
+  d.lastChild.textContent=text;d.firstChild.onclick=()=>d.close()
+  d.querySelectorAll('button')[1].onclick=()=>{localStorage.removeItem('fpPublic15');d.close();b.remove()}
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal()
+ }
+ if(location.hash==='#reading')b.click()
+}
+window.addEventListener('DOMContentLoaded',reading15)

@@ -19,7 +19,7 @@ const foogleFetch=(()=>{
     if(u.origin!==foogleBase||!['/api/family','/api/style','/api/shorts','/api/stories','/api/social','/api/network','/api/call','/api/mobile','/api/media'].includes(u.pathname))throw Error('Invalid API path');
     if(u.pathname!=='/api/mobile'&&!token)return new Response(JSON.stringify({error:'Sign in first'}),{status:401,headers:{'Content-Type':'application/json'}});
     const h=new Headers(opts.headers);
-    if(token&&(u.pathname!=='/api/mobile'||JSON.parse(opts.body||'{}').action==='changePassword'))h.set('X-Foogle-Token',token);
+    if(token&&(u.pathname!=='/api/mobile'||['resetCode','changePassword'].includes(JSON.parse(opts.body||'{}').action)))h.set('X-Foogle-Token',token);
     return fetch(u,{...opts,headers:h,credentials:'omit',cache:'no-store',redirect:'error'});
   }
   async function device(action,args={}){

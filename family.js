@@ -95,11 +95,28 @@
    const signal=reset()
    upload.hidden=false
    body.textContent='Loading videos…'
-   const {items,admin:owner}=await call('list',{},signal)
+   const {items,controls=[],admin:owner}=await call('list',{},signal)
    if(signal.aborted)return
    admin=owner
    body.innerHTML='<div class="fbar"><input type="search" placeholder="Search videos or creators" aria-label="Search videos"><button>Watch Later</button></div><div class="fgrid"></div>'
    const search=body.querySelector('input'),saved=body.querySelector('button'),grid=body.lastChild
+   const stats=document.createElement('details'),mine=items.filter(f=>f.own)
+   stats.className='panel pad'
+   stats.innerHTML='<summary>Creator analytics · '+mine.length+' videos</summary><p>'+mine.reduce((n,f)=>n+f.views,0)+' total views · '+mine.reduce((n,f)=>n+f.likes,0)+' likes</p>'+mine.map(f=>'<p>'+esc(f.title)+' · '+f.views+' views · '+f.likes+' likes</p>').join('')
+   grid.before(stats)
+   if(admin){
+    const panel=document.createElement('details')
+    panel.className='panel pad';panel.innerHTML='<summary>Family controls</summary><p>Watch-only disables uploads, sharing and comments. Verification badges apply to the Family library.</p>'
+    for(const c of controls){
+     const row=document.createElement('p');row.textContent='@'+c.name+' '
+     for(const field of ['verified','limited']){
+      const b=document.createElement('button');b.textContent=field==='limited'?(c.limited?'Allow contributions':'Set watch-only'):(c.verified?'Remove verification':'Verify')
+      act(b,async()=>{await call('control',{name:c.name,field,value:!c[field]},signal);await list()});row.append(b)
+     }
+     panel.append(row)
+    }
+    grid.before(panel)
+   }
    search.value=query
    observer=new IntersectionObserver(entries=>entries.forEach(async entry=>{
     if(!entry.isIntersecting)return
@@ -186,6 +203,20 @@
     const b=document.createElement('button')
     b.textContent=label;tools.append(b);act(b,()=>fn(b))
    }
+   if(f.verified)body.querySelector('small').append(' · ✓ Family verified')
+   if(f.own)tool('Edit video',async()=>{
+    const d=document.createElement('dialog')
+    d.innerHTML='<form class="panel pad"><h2>Edit video</h2><label>Title<input required maxlength="120"></label><label>Description<textarea maxlength="2000"></textarea></label><p>Playback trim in seconds. Original file retained.</p><label>Start<input type=number min=0 required></label><label>End<input type=number required></label><button type=button>Cancel</button> <button class=primary>Save</button><p></p></form>'
+    const form=d.firstChild,[title,desc,start,end]=form.elements
+    title.value=f.title;desc.value=f.description;start.value=f.cutStart||0;end.value=f.cutEnd||f.duration;end.max=f.duration
+    form.querySelector('button').onclick=()=>d.close()
+    form.onsubmit=async e=>{e.preventDefault();try{await call('edit',{id,title:title.value,description:desc.value,begin:+start.value,end:+end.value},signal);d.close();await list()}catch(e){form.lastChild.textContent=e.message}}
+    document.body.append(d);d.onclose=()=>d.remove();d.showModal()
+   })
+   if(f.cutEnd){
+    v.onloadedmetadata=()=>v.currentTime=f.cutStart
+    v.ontimeupdate=()=>{if(v.currentTime>=f.cutEnd){v.pause();v.currentTime=f.cutStart}}
+   }
    const label=()=> (f.liked?'Unlike':'Like')+' · '+f.likes
    tool(label(),async b=>{await call('liked',{id,value:!f.liked},signal);f.likes+=f.liked?-1:1;f.liked=!f.liked;b.textContent=label()})
    tool(f.saved?'Remove from Later':'Watch Later',async b=>{await call('saved',{id,value:!f.saved},signal);f.saved=!f.saved;b.textContent=f.saved?'Remove from Later':'Watch Later'})
@@ -258,6 +289,11 @@
  window.addEventListener('pagehide',()=>cancel())
  function live(){
   $('app').innerHTML=title('Live')+'<section class="panel pad"><h2>Stream to a circle</h2><p>Up to three viewers. Only the host shares camera and audio.</p><form id="broadcast14" style="display:flex;gap:10px;flex-wrap:wrap"><input maxlength="70" placeholder="Stream title" name="caption"><select name="audience" required><option value="">Choose a circle</option></select><button class="primary">Go live</button></form></section><section class="panel pad"><button id="refresh14">Refresh streams</button><div id="streams14"></div></section>'
+  const local=document.createElement('section')
+  local.className='panel pad';local.innerHTML='<h3>My replays · this device</h3><button>Refresh replays</button>'
+  $('app').append(local)
+  local.querySelector('button').onclick=()=>{local.querySelectorAll('p').forEach(p=>p.remove());replays15(local).catch(()=>notify('Storage unavailable'))}
+  local.querySelector('button').click()
   const form=$('broadcast14'),list=$('streams14')
   for(const c of network.circles)form.audience.add(new Option(c.name+' · '+c.members.length,c.id))
   form.onsubmit=async e=>{
@@ -304,6 +340,7 @@
   }catch(e){notify(e.message)}finally{b.disabled=false}
  })
  function voice(person){
+  lock15(person)
   const bar=document.createElement('div')
   $('threadForm').before(bar)
   bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:10px 0'
@@ -369,4 +406,97 @@ function playing14(){return Array.from(document.querySelectorAll('#threadMessage
 function tools14(m){
  const tag=' type="button" data-dm14="'+esc(m.id)+'"'
  return '<div>'+(m.voice?'<button'+tag+'>▶ Play</button> ':'')+esc(m.reactions||'')+'<details><summary style="cursor:pointer">React</summary>'+['❤️','😂','👍','🎉'].map(e=>'<button'+tag+' data-emoji="'+e+'">'+e+'</button>').join('')+'</details></div>'
+}
+
+function bytes15(s){return Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0))}
+function base15(x){return btoa(String.fromCharCode(...x))}
+async function key15(s){
+ const bytes=bytes15(s)
+ if(bytes.length!==32)throw Error('Use a generated key')
+ return crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt'])
+}
+function lock15(person){
+ const box=document.createElement('details')
+ box.innerHTML='<summary>End-to-end encrypted text</summary><p>Share your generated key outside Foogle+. Save it securely. Only text sent here is encrypted.</p><button>Generate key</button> <button>Copy key</button><form><label>Shared key<input type=password autocomplete=off required></label><label>Private text<textarea required maxlength=1466 autocomplete=off></textarea></label><button>Send encrypted</button><p></p></form>'
+ $('threadForm').before(box)
+ const [gen,copy,send]=box.querySelectorAll('button'),input=box.querySelector('input'),draft=box.querySelector('textarea'),f=box.querySelector('form')
+ gen.onclick=()=>input.value=base15(crypto.getRandomValues(new Uint8Array(32)))
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);notify('Key copied')}catch{input.type='text';input.select()}}
+ f.onsubmit=async e=>{
+  e.preventDefault();send.disabled=true
+  try{
+   const iv=crypto.getRandomValues(new Uint8Array(12)),raw=new TextEncoder().encode(draft.value)
+   if(raw.length>1466)throw Error('Message too long.')
+   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key15(input.value),raw)
+   await net('dm',{person,text:'FP15.'+base15([...iv,...new Uint8Array(encrypted)])})
+   draft.value='';f.lastChild.textContent='Sent'
+   const n=await net()
+   if(f.isConnected){network.messages=n.messages;$('threadMessages').innerHTML=threadContents()}
+  }catch(e){f.lastChild.textContent=e.message}finally{send.disabled=false}
+ }
+}
+function bubble15(m){
+ if(!m.body.startsWith('FP15.'))return esc(m.body)
+ return '<details><summary>🔒 Encrypted text</summary><input type=password autocomplete=off placeholder="Shared key"><button data-locked="'+esc(m.body.slice(5))+'">Unlock</button><p></p></details>'
+}
+document.addEventListener('click',async e=>{
+ const b=e.target
+ if(!b.dataset?.locked)return
+ const input=b.previousElementSibling
+ try{
+  const raw=bytes15(b.dataset.locked)
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await key15(input.value),raw.slice(12))
+  b.nextElementSibling.textContent=new TextDecoder().decode(plain)
+ }catch{b.nextElementSibling.textContent='Could not unlock this message.'}
+ input.value=''
+})
+function db15(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('FoogleReplays15',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('clips')
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+ })
+}
+function record15(c){
+ const b=document.createElement('button')
+ $('leaveCall').before(b);b.textContent='Record replay'
+ b.onclick=()=>{
+  if(c.rec?.state==='recording'){c.rec.stop();return}
+  if(!window.MediaRecorder)return notify('Recording unavailable')
+  if(!confirm('Save your camera and microphone locally on this device for up to 10 minutes? Anyone using this browser account can access local files.'))return
+  const chunks=[],key=accountKey+':'+Date.now(),rec=c.rec=new MediaRecorder(c.stream)
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+  rec.onstop=async()=>{
+   clearTimeout(c.cutoff);b.textContent='Record replay'
+   try{
+    const db=await db15(),tx=db.transaction('clips','readwrite')
+    tx.oncomplete=()=>notify('Replay saved · open Live to watch')
+    tx.onabort=()=>notify('Replay could not be saved')
+    tx.objectStore('clips').put(new Blob(chunks,{type:rec.mimeType}),key)
+   }catch{notify('Recording storage unavailable')}
+  }
+  rec.start(1000);b.textContent='Stop recording'
+  c.cutoff=setTimeout(()=>{if(rec.state==='recording')rec.stop()},600000)
+ }
+}
+async function replays15(root){
+ const db=await db15(),req=db.transaction('clips').objectStore('clips').getAllKeys()
+ req.onsuccess=()=>{
+  for(const key of req.result.reverse().filter(k=>k.startsWith(accountKey+':'))){
+   const row=document.createElement('p')
+   row.innerHTML='<button>Play</button> <button>Delete</button>'
+   row.prepend(new Date(+key.split(':').pop()).toLocaleString()+' ')
+   const [play,del]=row.querySelectorAll('button')
+   play.onclick=()=>{
+    const r=db.transaction('clips').objectStore('clips').get(key)
+    r.onsuccess=()=>{
+     const v=document.createElement('video');v.controls=true;v.style.width='100%';v.src=URL.createObjectURL(r.result)
+     v.onloadeddata=()=>URL.revokeObjectURL(v.src);play.replaceWith(v);v.play().catch(()=>{})
+    }
+   }
+   del.onclick=()=>{if(confirm('Delete this local replay?'))db.transaction('clips','readwrite').objectStore('clips').delete(key).onsuccess=()=>row.remove()}
+   root.append(row)
+  }
+ }
 }
