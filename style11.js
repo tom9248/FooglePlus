@@ -92,7 +92,7 @@
  }
  function edit(){
   box.innerHTML=`<form><h2>Customize profile</h2><div></div>
-  <div class="flag16"><button type="button" data-preset="078d703d1a7898e8c1">Gay Pride</button><button type="button" data-preset="e40303750787ffed00">Rainbow</button></div>
+  <div class="flag16"><button type="button" data-preset="078d703d1a7898e8c1">${tr('Gay Pride')}</button><button type="button" data-preset="e40303750787ffed00">${tr('Rainbow')}</button></div>
   <label><input type="checkbox" name="custom"> Custom colors</label>
   <div id="colors14" style="gap:8px"><label>Start<input type="color"></label><label>End<input type="color"></label><label>Accent<input type="color"></label></div>
   <label>Wallpaper<select name="wall">${options(Object.keys(walls))}</select></label>
@@ -114,6 +114,9 @@
   }
   f.oninput=()=>{
    const p=values()
+   for(const button of f.querySelectorAll('[data-preset]')){
+    button.setAttribute('aria-pressed',button.dataset.preset===p.palette)
+   }
    card(f.querySelector('div'),data.profile.name,{...p,music:'',status:p.mode==='Invisible'?'':p.mode})
   }
   f.oninput()
