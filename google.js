@@ -1,6 +1,14 @@
 const googleTools=(()=>{
  const clientId='334324628816-hogu724jgho19h4lug7qas48135oba9d.apps.googleusercontent.com'
- const loginEnabled=false // Requires the server challenge and verified session exchange.
+ const service='https://orbit-plus-api.nurturingtomato512.chatgpt.site'
+ const session='orbit:google-session'
+ async function mobile(action,fields={}){
+  const response=await fetch(service+'/api/mobile',{method:'POST',credentials:'omit',redirect:'error',
+   headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})})
+  const data=await response.json()
+  if(!response.ok)throw Error(data.error||'Google sign-in failed.')
+  return data
+ }
  let loading
  function library(){
   if(window.google?.accounts)return Promise.resolve(google.accounts)
@@ -14,19 +22,25 @@ const googleTools=(()=>{
   return loading
  }
  async function signIn(section){
-  if(!clientId||!loginEnabled)return
+  if(!clientId)return
   const slot=document.createElement('div'),error=document.createElement('div')
   error.setAttribute('role','alert')
-  section.prepend(slot,error)
+  const note=document.createElement('p')
+  note.className='muted'
+  note.textContent='Google opens a separate Orbit+ profile and feed. Existing accounts and posts stay separate.'
+  section.prepend(slot,error,note,document.createElement('hr'))
   try{
-   const [accounts,{nonce}]=await Promise.all([library(),credentials13('googleChallenge')])
+   const [accounts,{nonce}]=await Promise.all([library(),mobile('googleChallenge')])
    if(!slot.isConnected)return
    if(typeof nonce!=='string'||nonce.length<32)throw Error('Invalid sign-in challenge.')
    accounts.id.initialize({client_id:clientId,nonce,callback:async({credential})=>{
     if(!slot.isConnected)return
     try{
-     const {token}=await credentials13('googleLogin',{credential,nonce})
-     if(slot.isConnected)await acceptLogin13(token)
+     const {token}=await mobile('googleLogin',{credential,nonce})
+     if(!slot.isConnected)return
+     if(!/^[a-f0-9]{64}$/.test(token))throw Error('Invalid session.')
+     sessionStorage.setItem(session,token)
+     location.assign('google.html')
     }catch(e){error.textContent=e.message}
    }})
    accounts.id.renderButton(slot,{theme:'outline',size:'large'})
@@ -132,5 +146,5 @@ const googleTools=(()=>{
     if(!list.childElementCount)list.textContent='No liked videos found.'
    })
  }
- return {signIn,people,youtube,videoLink}
+ return {service,session,mobile,signIn,people,youtube,videoLink}
 })()

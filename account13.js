@@ -86,6 +86,10 @@ function identity13(){
  }
  if(profile){$('myStyle').after(box);return}
  $('app').append(box)
+ const googleSection=document.createElement('section')
+ googleSection.className='panel pad'
+ box.after(googleSection)
+ googleTools.signIn(googleSection)
  const management=document.createElement('div')
  security15(box,true)
  box.append(management)

@@ -9,12 +9,8 @@ YouTube links work without Google credentials. Google account features stay hidd
 5. Set clientId in google.js to the public ID ending in .apps.googleusercontent.com. Never include a client secret in the website. Bump the google.js script version in index.html when changing configuration.
 6. In Settings, review the imported display name before saving. In Home → YouTube, select a liked video to add its URL to the draft. Review your audience before sharing. The browser uses separate permissions for these actions and keeps the Google access tokens out of Orbit+ storage.
 
-## Server work required before enabling Google login
+## Independent Google accounts
 
-The separate Orbit+ account service must support two POST actions at /api/mobile. Keep loginEnabled false until these are implemented and tested.
+Google sign-in on the login screen or in Settings uses the Orbit+ account service at https://orbit-plus-api.nurturingtomato512.chatgpt.site. The API verifies a Google ID token and single-use challenge. A separate session in this tab opens google.html. Google profiles, posts, likes and comments are independent of the original service. No email-based merging or migration takes place. Public posts are visible to signed-in members of the new feed. Only me posts are visible to their author. Sign out to revoke this session.
 
-- googleChallenge returns a random nonce with at least 256 bits of entropy. Store it with a short expiration and rate limit requests.
-- googleLogin receives credential and nonce. Verify the Google ID token with a supported server library, checking signature, issuer, audience against the configured web client ID, expiration and the signed nonce. Atomically consume the matching unexpired challenge once. Reject invalid or replayed credentials.
-- Identify accounts by Google's verified subject. Never merge accounts by email alone. Require an authenticated linking flow for existing profiles. Return a fresh Orbit+ session token in the same format as email login. Keep Google tokens out of logs.
-
-Test sign-in, account setup, logout and challenge replay before release.
+Use the original email or device flow for the original account, media and other features. If Google Cloud is still in testing, use an authorized test account.
