@@ -1,10 +1,10 @@
-// Shared, authenticated Foogle+ network. No browser-local social records.
+// Shared, authenticated Orbit+ network. No browser-local social records.
 let network={circles:[],groups:[],messages:[],notices:[],chat:[]};
 let currentGroup='',currentPerson='';
 const oldRefresh=refreshFeed,oldRender=render;
 async function net(action,values={},group=''){
  const r=await foogleFetch('/api/network'+(group?'?group='+encodeURIComponent(group):''),action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...values})}:{cache:'no-store'});
- let j;try{j=await r.json()}catch{throw Error('Foogle+ could not load this room (HTTP '+r.status+'). Please try again.')}if(!r.ok)throw Error(j.error||'Network request failed');return j;
+ let j;try{j=await r.json()}catch{throw Error('Orbit+ could not load this room (HTTP '+r.status+'). Please try again.')}if(!r.ok)throw Error(j.error||'Network request failed');return j;
 }
 function applyNetwork(n){network=n;data.circles=n.circles;data.communities=n.groups.filter(g=>g.kind==='community').map(g=>({...g,color:'#477f91',icon:'✦',members:g.members-(g.joined?1:0)}));data.joined=n.groups.filter(g=>g.joined).map(g=>g.id);data.events=n.groups.filter(g=>g.kind==='event');data.rooms=n.groups.filter(g=>g.kind==='hangout');$('bell').textContent='🔔 '+n.notices.filter(x=>!x.read).length}
 refreshFeed=async()=>{await oldRefresh();if(!accountKey)return;try{applyNetwork(await net());render()}catch(e){notify(e.message)}};

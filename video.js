@@ -9,11 +9,11 @@ async function startVideo(room,role=""){
  if(liveCall)return;if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){notify('This browser does not support video calls.');return}
  const c={room,peer:'',peers:new Map(),cursor:0};liveCall=c;
  const overlay=document.createElement('div');c.overlay=overlay;overlay.style.cssText='position:fixed;inset:0;z-index:999;background:#182731;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px;overflow:auto';
- overlay.innerHTML='<h2>Foogle+ Hangout</h2><p id="callStatus">Requesting camera and microphone permission…</p><div id="callGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(900px,100%)"><div><video id="localVideo" autoplay muted playsinline style="width:100%;max-height:32vh;background:#10191e"></video><span>You</span></div></div><div style="display:flex;gap:8px"><button id="micCall">Mute</button><button id="camCall">Camera off</button><button id="leaveCall" class="primary">End call</button></div><small>Up to four compatible participants. Some networks may require a relay.</small>';
+ overlay.innerHTML='<h2>Orbit+ Hangout</h2><p id="callStatus">Requesting camera and microphone permission…</p><div id="callGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(900px,100%)"><div><video id="localVideo" autoplay muted playsinline style="width:100%;max-height:32vh;background:#10191e"></video><span>You</span></div></div><div style="display:flex;gap:8px"><button id="micCall">Mute</button><button id="camCall">Camera off</button><button id="leaveCall" class="primary">End call</button></div><small>Up to four compatible participants. Some networks may require a relay.</small>';
  document.body.append(overlay);const status=$('callStatus');$('leaveCall').onclick=endVideo;
  try{
  if(role){
-  overlay.querySelector('h2').textContent='Foogle+ Live'
+  overlay.querySelector('h2').textContent='Orbit+ Live'
   $('leaveCall').textContent=role==='host'?'End stream':'Leave'
   if(role==='viewer'){
    $('callGrid').style.gridTemplateColumns='1fr'

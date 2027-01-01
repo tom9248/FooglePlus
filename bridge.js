@@ -35,14 +35,14 @@ const foogleFetch=(()=>{
     remember('');token='';accountKey='';closeDialog();
     for(const id of ['userTop','shareTop','bell','globalSearch'])$(id).classList.add('hidden');
     $('headName').textContent='';$('nav').innerHTML='';
-    $('app').innerHTML='<div class="panel pad" style="max-width:460px;margin:45px auto"><h1>Welcome to Foogle+</h1><p>Connect your existing account to the GitHub Pages website.</p><button id="startPair" class="primary">Sign in</button><div id="pairSteps"></div><p id="pairError" role="alert"></p></div>';
+    $('app').innerHTML='<div class="panel pad" style="max-width:460px;margin:45px auto"><h1>Welcome to Orbit+</h1><p>Connect your existing account to the GitHub Pages website.</p><button id="startPair" class="primary">Sign in</button><div id="pairSteps"></div><p id="pairError" role="alert"></p></div>';
     emailForm13();
     $('startPair').onclick=async()=>{
       $('startPair').disabled=true;
       try{
         pairing=await device('start');
         if(!/^[A-Z2-9]{10}$/.test(pairing.code)||!/^[a-f0-9]{64}$/.test(pairing.token))throw Error('Invalid link response');
-        $('pairSteps').innerHTML='<p>1. Copy this device code:</p><h2 id="pairCode" style="letter-spacing:2px"></h2><p>2. Open the account approval page and enter the code.</p><a href="'+foogleBase+'/link-device.html" target="_blank" rel="noopener noreferrer">Approve on Foogle+</a><p>3. Return here after approval.</p><button class="primary" id="continuePair">Continue</button>';
+        $('pairSteps').innerHTML='<p>1. Copy this device code:</p><h2 id="pairCode" style="letter-spacing:2px"></h2><p>2. Open the account approval page and enter the code.</p><a href="'+foogleBase+'/link-device.html" target="_blank" rel="noopener noreferrer">Approve on Orbit+</a><p>3. Return here after approval.</p><button class="primary" id="continuePair">Continue</button>';
         $('pairCode').textContent=pairing.code;
         $('continuePair').onclick=async()=>{
           try{const d=await device('status',{token:pairing.token});if(d.status!=='approved')throw Error('Approve your code first.');token=pairing.token;remember(token);pairing=null;await refreshFeed()}

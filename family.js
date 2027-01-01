@@ -417,7 +417,7 @@ async function key15(s){
 }
 function lock15(person){
  const box=document.createElement('details')
- box.innerHTML='<summary>End-to-end encrypted text</summary><p>Share your generated key outside Foogle+. Save it securely. Only text sent here is encrypted.</p><button>Generate key</button> <button>Copy key</button><form><label>Shared key<input type=password autocomplete=off required></label><label>Private text<textarea required maxlength=1466 autocomplete=off></textarea></label><button>Send encrypted</button><p></p></form>'
+ box.innerHTML='<summary>End-to-end encrypted text</summary><p>Share your generated key outside Orbit+. Save it securely. Only text sent here is encrypted.</p><button>Generate key</button> <button>Copy key</button><form><label>Shared key<input type=password autocomplete=off required></label><label>Private text<textarea required maxlength=1466 autocomplete=off></textarea></label><button>Send encrypted</button><p></p></form>'
  $('threadForm').before(box)
  const [gen,copy,send]=box.querySelectorAll('button'),input=box.querySelector('input'),draft=box.querySelector('textarea'),f=box.querySelector('form')
  gen.onclick=()=>input.value=base15(crypto.getRandomValues(new Uint8Array(32)))

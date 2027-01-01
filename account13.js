@@ -30,6 +30,7 @@ function emailForm13(){
  <label hidden>Confirm password<input type="password" name="repeat" disabled autocomplete="new-password"></label>
  <small hidden>Use 15–256 characters. Save your password. Email is a login ID only, with no verification or reset emails. This creates a separate profile.</small>
  <div role="alert"></div><button class="primary">Sign in with email</button></form><hr>`
+ googleTools.signIn(section)
  security15(section,false)
  const heading=host.querySelector('h1')
  if(heading)heading.after(section)
@@ -73,6 +74,7 @@ function identity13(){
  <div role="alert"></div><button>Save display name</button></form>`
  const form=box.firstChild
  form.elements.label.value=labels13.get(name)||''
+ googleTools.people(form)
  form.onsubmit=async e=>{
   e.preventDefault()
   const label=form.elements.label.value.trim()

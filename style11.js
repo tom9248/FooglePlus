@@ -98,7 +98,7 @@
   <label>Wallpaper<select name="wall">${options(Object.keys(walls))}</select></label>
   <label>Accent<select name="accent">${options(Object.keys(accents))}</select></label>
   <label>Status<select name="mode">${options(['Invisible',...Object.keys(statuses)])}</select></label>
-  <small>Members see your status while you use Foogle+. Invisible hides it.</small>
+  <small>Members see your status while you use Orbit+. Invisible hides it.</small>
   <label>Music link<input type="url" name="music" maxlength="500" placeholder="Spotify, Apple Music or YouTube"></label>
   <small>Members can open your card and music link from your posts.</small>
   <div role="alert"></div><footer><button type="button">Cancel</button> <button class="primary">Save</button></footer></form>`
